@@ -46,6 +46,7 @@ local STARS = {
 	{ id = "peak", name = "Star Over the Peak", art = "MedalPeak", mini = "MiniPeak" },
 	{ id = "compass", name = "Star Compass", art = "MedalCompass", mini = "MiniCompass" },
 	{ id = "aurora", name = "Aurora Star", art = "MedalAurora", mini = "MiniAurora" },
+	{ id = "lodestar", name = "Lodestar", art = "MedalLodestar", mini = "MiniLodestar" },
 }
 local BY_ID = {}
 for _, star in ipairs(STARS) do
