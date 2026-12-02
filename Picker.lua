@@ -1,10 +1,10 @@
--- Xal's North Star: the star picker, opened from the minimap button. The four
+-- Xal's North Star: the star picker, opened from the minimap button. The five
 -- medallions side by side; clicking one puts it on the arrow right away. Under
 -- them, any notes the player needs and the link for asking for more skins.
 
 local _, ns = ...
 
-local WIDTH = 420
+local WIDTH = 520
 local STEP, ICON = 96, 76
 local NOTES_TOP = 156 -- where the notes and link start, under the star names
 local GAP, BOTTOM = 8, 18
