@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 - December 11, 2026
+
+I designed three new arrows, and I wanted them in North Star alongside the stars. They're sharper and cleaner than the painted stars: a silver open arc, a slim needle, and a ring that holds your distance right in the middle. You'll find them in the picker above the five stars, and the open arc is now the arrow you start with. Pick whichever suits you.
+
+Thanks for being part of the Xal family!
+
+### 🆕 New
+
+- Three new arrows to choose from: the Open arc, the Needle and the Ring
+- The Ring shows your distance inside it, with the name underneath
+- The picker now shows the three arrows in a row above the five stars
+
+### 🔧 Changed
+
+- The Open arc is the arrow you start with. Anyone who has already picked a star keeps it
+
 ## 1.1.0 - December 2, 2026
 
 I wasn't quite done with the arrow. The first four stars are painted and a little soft, and I wanted one that was a lot more crisp and clean, like a piece of fine instrument work. My first try came back flat and generic, so it went back, and the second one is exactly what I was after: a polished platinum ring, a razor-sharp silver and glass star, and a little gem right in the middle. I'm calling it Lodestar, and it's now a fifth choice in the picker.
