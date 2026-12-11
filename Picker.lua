@@ -1,12 +1,14 @@
--- Xal's North Star: the star picker, opened from the minimap button. The five
--- medallions side by side; clicking one puts it on the arrow right away. Under
--- them, any notes the player needs and the link for asking for more skins.
+-- Xal's North Star: the picker, opened from the minimap button. The three arrows
+-- in a row and the five stars under them, each as a picture; clicking one puts it
+-- on the arrow right away. Under them, any notes the player needs and the link
+-- for asking for more skins.
 
 local _, ns = ...
 
 local WIDTH = 520
 local STEP, ICON = 96, 76
-local NOTES_TOP = 156 -- where the notes and link start, under the star names
+local ARROWS_TOP, STARS_TOP = 58, 186 -- where each row of pictures starts
+local NOTES_TOP = 296 -- where the notes and link start, under the star names
 local GAP, BOTTOM = 8, 18
 local GOLD = { 1, 0.82, 0 }
 local DISCORD_URL = "https://discord.gg/9SwrQDJeCe"
@@ -41,7 +43,9 @@ local function Refresh()
 	for _, choice in ipairs(choices) do
 		local picked = choice.star == current
 		choice.glow:SetShown(picked)
-		choice.icon:SetAlpha((picked or not current) and 1 or 0.65)
+		for _, picture in ipairs(choice.pictures) do
+			picture:SetAlpha((picked or not current) and 1 or 0.65)
+		end
 		if picked then
 			choice.label:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
 		else
@@ -79,40 +83,73 @@ local function Build()
 
 	local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	title:SetPoint("TOP", 0, -17)
-	title:SetText("Choose your star")
+	title:SetText("Choose your arrow")
 
 	local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -5, -5)
 
-	local left = (WIDTH - STEP * #ns.STARS) / 2
-	for i, star in ipairs(ns.STARS) do
-		local button = CreateFrame("Button", nil, panel)
-		button:SetSize(ICON, ICON)
-		button:SetPoint("TOPLEFT", left + (i - 1) * STEP + (STEP - ICON) / 2, -44)
+	-- the arrows, then the stars: a heading and a row of pictures for each
+	local function Heading(text, top)
+		local heading = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+		heading:SetPoint("TOPLEFT", 22, -top + 16)
+		heading:SetText(text)
+	end
+	Heading("Arrows", ARROWS_TOP)
+	Heading("Stars", STARS_TOP)
 
-		local glow = button:CreateTexture(nil, "BACKGROUND")
-		glow:SetTexture("Interface\\AddOns\\XalsNorthStar\\Textures\\Glow")
-		glow:SetBlendMode("ADD")
-		glow:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
-		glow:SetSize(ICON * 1.5, ICON * 1.5)
-		glow:SetPoint("CENTER")
+	local rows = { arrows = {}, stars = {} }
+	for _, star in ipairs(ns.STARS) do
+		local row = star.arrow and rows.arrows or rows.stars
+		row[#row + 1] = star
+	end
+	for _, spec in ipairs({ { rows.arrows, ARROWS_TOP }, { rows.stars, STARS_TOP } }) do
+		local list, top = spec[1], spec[2]
+		local left = (WIDTH - STEP * #list) / 2
+		for i, star in ipairs(list) do
+			local button = CreateFrame("Button", nil, panel)
+			button:SetSize(ICON, ICON)
+			button:SetPoint("TOPLEFT", left + (i - 1) * STEP + (STEP - ICON) / 2, -top)
 
-		local icon = button:CreateTexture(nil, "ARTWORK")
-		icon:SetTexture(star.art)
-		icon:SetAllPoints()
+			local glow = button:CreateTexture(nil, "BACKGROUND")
+			glow:SetTexture("Interface\\AddOns\\XalsNorthStar\\Textures\\Glow")
+			glow:SetBlendMode("ADD")
+			glow:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
+			glow:SetSize(ICON * 1.5, ICON * 1.5)
+			glow:SetPoint("CENTER")
 
-		local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		label:SetPoint("TOP", button, "BOTTOM", 0, -4)
-		label:SetWidth(STEP - 4)
-		label:SetText(star.name)
+			-- a star is one picture; an arrow is its still center with its turning
+			-- piece over it (the arrows' pictures have empty margins, so they are
+			-- drawn a little larger to fill the same space)
+			local pictures = {}
+			local function Picture(file, sublevel)
+				local picture = button:CreateTexture(nil, "ARTWORK", nil, sublevel)
+				picture:SetTexture(file)
+				if star.arrow then
+					picture:SetSize(ICON * 1.25, ICON * 1.25)
+					picture:SetPoint("CENTER")
+				else
+					picture:SetAllPoints()
+				end
+				pictures[#pictures + 1] = picture
+			end
+			if star.art then Picture(star.art, 0) end
+			if star.arrow then Picture(star.pointer, 1) end
 
-		button:SetScript("OnEnter", function() icon:SetAlpha(1) end)
-		button:SetScript("OnLeave", Refresh)
-		button:SetScript("OnClick", function()
-			ns.ChooseStar(star.id)
-			Refresh()
-		end)
-		choices[i] = { star = star, icon = icon, glow = glow, label = label }
+			local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+			label:SetPoint("TOP", button, "BOTTOM", 0, -4)
+			label:SetWidth(STEP - 4)
+			label:SetText(star.name)
+
+			button:SetScript("OnEnter", function()
+				for _, picture in ipairs(pictures) do picture:SetAlpha(1) end
+			end)
+			button:SetScript("OnLeave", Refresh)
+			button:SetScript("OnClick", function()
+				ns.ChooseStar(star.id)
+				Refresh()
+			end)
+			choices[#choices + 1] = { star = star, pictures = pictures, glow = glow, label = label }
+		end
 	end
 
 	panel.note = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
