@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Xal's North Star: Polestar Arrow Skin
-## Notes: A Polestar skin: an ornate north star medallion with an arrowhead circling it. Click its minimap button to pick one of five stars.
+## Notes: A Polestar skin: an ornate north star medallion with an arrowhead circling it. Click its minimap button to pick one of three arrows or five stars.
 ## Author: Xal
 ## Version: @project-version@
 ## Dependencies: Polestar
