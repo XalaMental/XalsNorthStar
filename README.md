@@ -2,7 +2,7 @@
 
 A skin for the [Polestar](https://github.com/fitzforge/polestar) arrow: an
 ornate north star medallion with an arrowhead circling it to point your way.
-Five stars to choose from. Built for WoW: Forever.
+Three arrows and five stars to choose from. Built for WoW: Forever.
 
 ## What it changes
 
@@ -14,11 +14,13 @@ guiding, the pointing and the coloring.
 
 - **Medallion arrow** — a painted north star in the middle, with a shining
   arrowhead circling it toward where you're headed.
-- **Five stars** — Crystal Star, Star Over the Peak (the default), Star Compass,
-  Aurora Star and Lodestar.
+- **Three arrows** — Open arc (the default), Needle and Ring. The Ring holds your
+  distance inside it, with the name underneath.
+- **Five stars** — Crystal Star, Star Over the Peak, Star Compass, Aurora Star
+  and Lodestar.
 - **Six looks** — North Star: Polestar, Halo, Hearth, WoW Forever, Blizzard and
   Classic.
-- **Minimap button** — click it and click a star. It switches to the version
+- **Minimap button** — click it and click an arrow or a star. It switches to the version
   matching your look and changes the arrow right away.
 - **Also in Polestar's settings** — pick a North Star skin under Theme, on the
   Colour tab; the star choice shows as the Variant row under the skins.
