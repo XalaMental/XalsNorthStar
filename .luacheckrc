@@ -16,6 +16,7 @@ read_globals = {
     "tinsert",
     "LibStub",
     "print",
+    "hooksecurefunc",
 }
 
 exclude_files = { "libs/**" }
