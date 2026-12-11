@@ -9,7 +9,7 @@ local NAME = ADDON_NAME
 local SIZE = 34
 
 local function Register()
-	local art = ns.DEFAULT.mini
+	local art = ns.BUTTON.mini
 	local icons = LibStub("LibDBIcon-1.0")
 	local ldb = LibStub("LibDataBroker-1.1"):NewDataObject(NAME, {
 		type = "launcher",
@@ -18,7 +18,7 @@ local function Register()
 		OnClick = function(button) ns.TogglePicker(button) end,
 		OnTooltipShow = function(tooltip)
 			tooltip:AddLine("Xal's North Star")
-			tooltip:AddLine("|cff999999Click|r to choose your star", 1, 1, 1)
+			tooltip:AddLine("|cff999999Click|r to choose your arrow", 1, 1, 1)
 		end,
 	})
 	XalsNorthStarDB = XalsNorthStarDB or {}
