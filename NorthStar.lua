@@ -38,10 +38,22 @@ local BY_BASE = {} -- built-in look -> our skin on it
 local SCALE = 1.9
 local function U(units) return units / SCALE end
 local DART, MEDAL = U(160), U(84)
+local ARROW = U(122) -- a family arrow's square (its pointer and its still center)
+local HIDDEN_DART = 1 -- Polestar's arrowhead, squeezed to nothing behind a family arrow
+local NAME_TOP = 62 -- with the yards inside the Ring, how far under its middle the name starts
 local POLESTAR_DART = 54 -- Polestar's own dart size, given back when the skin is left
 
--- art: the medallion on the arrow; mini: the same, sized for the minimap.
+-- Two kinds of choice. A star: art is the medallion on the arrow, mini the same
+-- sized for the minimap, and Polestar's own arrowhead circles it. An arrow
+-- (arrow = true, the family arrows shared by Xal's addons): pointer is the piece
+-- that turns and art, when there is one, the piece that stays still; each is a
+-- 122-unit square whose middle is the turn point, and Polestar's arrowhead is
+-- hidden behind them. The Ring (inside = true) also takes the yards into its
+-- middle, with the name under it.
 local STARS = {
+	{ id = "openarc", name = "Open arc", arrow = true, pointer = "OpenArcPointer", art = "OpenArcCenter" },
+	{ id = "needle", name = "Needle", arrow = true, pointer = "NeedlePointer" },
+	{ id = "ring", name = "Ring", arrow = true, pointer = "GemRingPointer", art = "GemRingCenter", inside = true },
 	{ id = "crystal", name = "Crystal Star", art = "MedalCrystal", mini = "MiniCrystal" },
 	{ id = "peak", name = "Star Over the Peak", art = "MedalPeak", mini = "MiniPeak" },
 	{ id = "compass", name = "Star Compass", art = "MedalCompass", mini = "MiniCompass" },
@@ -50,11 +62,14 @@ local STARS = {
 }
 local BY_ID = {}
 for _, star in ipairs(STARS) do
-	star.art, star.mini = TEXTURES .. star.art, TEXTURES .. star.mini
+	for _, key in ipairs({ "art", "mini", "pointer" }) do
+		if star[key] then star[key] = TEXTURES .. star[key] end
+	end
 	BY_ID[star.id] = star
 end
-local DEFAULT = BY_ID.peak -- until the player picks another; also the minimap button's art
-ns.STARS, ns.DEFAULT = STARS, DEFAULT
+local DEFAULT = BY_ID.openarc -- until the player picks another
+local BUTTON = BY_ID.peak -- the minimap button's art
+ns.STARS, ns.DEFAULT, ns.BUTTON = STARS, DEFAULT, BUTTON
 
 function ns.SkinInUse()
 	return OURS[Theme.SkinId()] == true
@@ -123,21 +138,79 @@ local function Build(dial)
 	look.shine = dial:CreateTexture(nil, "ARTWORK", nil, 2)
 	look.shine:SetTexture(TEXTURES .. "DartShine")
 	look.shine:Hide()
-	look.pieces = { look.medal, look.shine }
+	-- the family arrows' turning piece, over their still center
+	look.pointer = dial:CreateTexture(nil, "ARTWORK", nil, 3)
+	look.pointer:SetSize(ARROW, ARROW)
+	look.pointer:SetPoint("CENTER", dial, "CENTER")
+	look.pointer:Hide()
 end
 
-local function ShowPieces(shown)
-	for _, piece in ipairs(look.pieces) do
-		piece:SetShown(shown)
+-- Shows the pieces that belong to this choice, or none (star nil, or shown false).
+local function ShowPieces(shown, star)
+	shown = shown and star ~= nil
+	look.medal:SetShown(shown and star.art ~= nil)
+	look.shine:SetShown(shown and not star.arrow)
+	look.pointer:SetShown(shown and star.arrow == true)
+end
+
+-- Polestar's arrowhead goes back to normal, for a star or when the skin is left.
+local function GiveBackDart()
+	parts.dart:SetAlpha(1)
+	parts.dartEdge:SetAlpha(1)
+end
+
+-- "132 yd" on two lines ("132" over "yd"), so it fits inside the Ring.
+local splitting = false
+local function Split(text)
+	if splitting then return end
+	local value = text:GetText()
+	if type(value) ~= "string" then return end
+	local number, unit = value:match("^([%d%.,]+) (%S+)$")
+	if not number then return end
+	splitting = true
+	text:SetText(number .. "\n" .. unit)
+	splitting = false
+end
+
+-- Puts the yards in the middle of the Ring and the name under it, or (inside
+-- false) lays them out under the dial again, as Polestar does. Polestar lays
+-- its text out again on its own now and then, so this is checked every frame.
+local function TextInside(inside)
+	local dist, label, dial = parts.distance, parts.label, parts.dial
+	if not (dist and label) then return end
+	if inside then
+		look.textMoved = true
+		local point, relative = dist:GetPoint(1)
+		if point ~= "CENTER" or relative ~= dial then
+			dist:ClearAllPoints()
+			dist:SetPoint("CENTER", dial, "CENTER")
+		end
+		local _, labelRelative, _, _, y = label:GetPoint(1)
+		if labelRelative ~= dial or math.abs((y or 0) + NAME_TOP) > 0.5 then
+			label:ClearAllPoints()
+			label:SetPoint("TOP", dial, "CENTER", 0, -NAME_TOP)
+		end
+		Split(dist)
+	elseif look.textMoved then
+		look.textMoved = false
+		dist:ClearAllPoints()
+		dist:SetPoint("TOP", dial, "BOTTOM", 0, -12)
+		label:ClearAllPoints()
+		label:SetPoint("TOP", dist, "BOTTOM", 0, -5)
+		local value = dist:GetText()
+		if type(value) == "string" then dist:SetText((value:gsub("\n", " "))) end
 	end
 end
 
 local function Leave()
 	if not look then return end
+	look.inside = false
+	TextInside(false)
 	ShowPieces(false)
 	look:Hide()
 	parts.dial:SetScale(1)
 	parts.dart:SetSize(POLESTAR_DART, POLESTAR_DART)
+	GiveBackDart()
 end
 
 -- Runs while the arrow is on screen: follows Polestar's dart (shown only while
@@ -147,20 +220,44 @@ local function Follow()
 	if not OURS[skin] then return Leave() end
 	local dial, dart = parts.dial, parts.dart
 	if math.abs(dial:GetScale() - SCALE) > 0.001 then dial:SetScale(SCALE) end
-	if math.abs(dart:GetWidth() - DART) > 0.1 then dart:SetSize(DART, DART) end
 
 	local pick = Theme.SkinVariant and Theme.SkinVariant(skin) or DEFAULT.id
+	local star = BY_ID[pick] or DEFAULT
 	if pick ~= look.pick then
 		look.pick = pick
-		look.medal:SetTexture((BY_ID[pick] or DEFAULT).art)
+		GiveBackDart()
+		if star.art then
+			look.medal:SetTexture(star.art)
+			local size = star.arrow and ARROW or MEDAL
+			look.medal:SetSize(size, size)
+		end
+		if star.arrow then look.pointer:SetTexture(star.pointer) end
 	end
 
+	-- A star leaves Polestar's own arrowhead circling it; a family arrow takes its
+	-- place, so Polestar's is squeezed to nothing and faded out (Polestar tints it
+	-- again from time to time, so this is kept up every frame).
+	local want = star.arrow and HIDDEN_DART or DART
+	if math.abs(dart:GetWidth() - want) > 0.1 then dart:SetSize(want, want) end
+	if star.arrow then
+		if dart:GetAlpha() > 0 then dart:SetAlpha(0) end
+		if parts.dartEdge:GetAlpha() > 0 then parts.dartEdge:SetAlpha(0) end
+	end
+
+	look.inside = star.inside == true
+	TextInside(look.inside)
+
 	local shown = dart:IsShown()
-	ShowPieces(shown)
+	ShowPieces(shown, star)
 	if shown then
-		look.shine:ClearAllPoints()
-		look.shine:SetAllPoints(dart)
-		if dart.GetRotation then look.shine:SetRotation(dart:GetRotation()) end
+		local turn = dart.GetRotation and dart:GetRotation()
+		if star.arrow then
+			if turn then look.pointer:SetRotation(turn) end
+		else
+			look.shine:ClearAllPoints()
+			look.shine:SetAllPoints(dart)
+			if turn then look.shine:SetRotation(turn) end
+		end
 	end
 end
 
@@ -168,7 +265,15 @@ end
 local function OnArrow(_, _, arrowParts)
 	if not (arrowParts and arrowParts.dial and arrowParts.dart) then return end
 	parts = arrowParts
-	if not look then Build(parts.dial) end
+	if not look then
+		Build(parts.dial)
+		-- each time Polestar writes the distance, it goes on two lines while the Ring is picked
+		if parts.distance then
+			hooksecurefunc(parts.distance, "SetText", function(text)
+				if look.inside then Split(text) end
+			end)
+		end
+	end
 	look.pick = nil
 	look:Show()
 	look:SetScript("OnUpdate", Follow)
