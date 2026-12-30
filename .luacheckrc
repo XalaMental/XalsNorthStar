@@ -17,6 +17,8 @@ read_globals = {
     "LibStub",
     "print",
     "hooksecurefunc",
+    "GetCVar",
+    "GetPlayerFacing",
 }
 
 exclude_files = { "libs/**" }
