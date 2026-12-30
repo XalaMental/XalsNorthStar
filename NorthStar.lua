@@ -213,6 +213,14 @@ local function Leave()
 	GiveBackDart()
 end
 
+-- Polestar turns its arrow from where the character faces. The family arrows
+-- point the way the minimap's line runs, so the facing is added back unless the
+-- minimap turns with the character.
+local function MapTurn(turn)
+	if GetCVar("rotateMinimap") == "1" then return turn end
+	return turn + (GetPlayerFacing() or 0)
+end
+
 -- Runs while the arrow is on screen: follows Polestar's dart (shown only while
 -- it points the way) and the star picked in Polestar's skin settings.
 local function Follow()
@@ -252,7 +260,7 @@ local function Follow()
 	if shown then
 		local turn = dart.GetRotation and dart:GetRotation()
 		if star.arrow then
-			if turn then look.pointer:SetRotation(turn) end
+			if turn then look.pointer:SetRotation(MapTurn(turn)) end
 		else
 			look.shine:ClearAllPoints()
 			look.shine:SetAllPoints(dart)
