@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 - December 30, 2026
+
+Quick one from me. After I added the new arrows, I noticed they didn't quite agree with the line on my minimap, so I fixed that. Now they point the same way. Thanks for being part of the Xal family!
+
+### 🔧 Fixed
+
+- The three new arrows now point the same way as the line on your minimap
+
 ## 1.2.0 - December 11, 2026
 
 I designed three new arrows, and I wanted them in North Star alongside the stars. They're sharper and cleaner than the painted stars: a silver open arc, a slim needle, and a ring that holds your distance right in the middle. You'll find them in the picker above the five stars, and the open arc is now the arrow you start with. Pick whichever suits you.
